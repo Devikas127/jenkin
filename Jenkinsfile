@@ -30,7 +30,7 @@ pipeline {
                 branch 'main'
             }
             steps {
-                input message: 'Productionಗೆ deploy ಮಾಡಬೇಕೇ?', ok: 'Deploy'
+                input message: 'Deploy to production?', ok: 'Deploy'
             }
         }
 
