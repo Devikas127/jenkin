@@ -7,9 +7,6 @@ pipeline {
 
     stages {
         stage('Build') {
-            when {
-                branch 'develop'
-            }
             steps {
                 sh 'npm install'
                 sh 'npm run build'
@@ -17,18 +14,12 @@ pipeline {
         }
 
         stage('Test') {
-            when {
-                branch 'develop'
-            }
             steps {
                 sh 'npm test'
             }
         }
 
-        stage('Deploy to staging') {
-            when {
-                branch 'develop'
-            }
+        stage('Deploy to Staging') {
             steps {
                 sh 'aws s3 sync dist/ s3://my-site-staging-devikadg-2026/ --delete'
             }
