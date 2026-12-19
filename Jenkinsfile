@@ -3,44 +3,37 @@ pipeline {
 
     environment {
         AWS_DEFAULT_REGION = 'us-east-1'
+        STAGING_BUCKET     = 'my-site-staging-devikadg-2026'
+        PROD_BUCKET        = 'my-site-prod-devikadg-2026'
+        PROD_CF_ID         = 'E1WE8AXPEABMXF'
     }
 
     stages {
-        stage('Build') {
-            when {
-                branch 'main'
-            }
+        stage('Validate Static Website') {
             steps {
-                sh 'npm install'
-                sh 'npm run build'
+                sh 'bash validate.sh'
             }
         }
 
-        stage('Test') {
-            when {
-                branch 'main'
-            }
+        stage('Deploy to Staging') {
+            when { branch 'develop' }
             steps {
-                sh 'npm test'
+                sh "aws s3 sync . s3://${STAGING_BUCKET}/ --exclude '.git/*' --exclude 'Jenkinsfile' --exclude 'validate.sh' --delete"
             }
         }
 
-        stage('Approve production') {
-            when {
-                branch 'main'
-            }
+        stage('Manual Approval') {
+            when { branch 'main' }
             steps {
-                input message: 'Deploy to production?', ok: 'Deploy'
+                input message: 'Deploy to Production?', ok: 'Approve'
             }
         }
 
-        stage('Deploy to production') {
-            when {
-                branch 'main'
-            }
+        stage('Deploy to Production') {
+            when { branch 'main' }
             steps {
-                sh 'aws s3 sync dist/ s3://my-site-prod-devikadg-2026/ --delete'
-                sh 'aws cloudfront create-invalidation --distribution-id E1WE8AXPEABMXF --paths "/*"'
+                sh "aws s3 sync . s3://${PROD_BUCKET}/ --exclude '.git/*' --exclude 'Jenkinsfile' --exclude 'validate.sh' --delete"
+                sh "aws cloudfront create-invalidation --distribution-id ${PROD_CF_ID} --paths '/*'"
             }
         }
     }
